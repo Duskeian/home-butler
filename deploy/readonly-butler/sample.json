@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "services": {
+    "observed_at": 1796430840,
+    "checks": {
+      "door_ha": {
+        "ok": true,
+        "last_ok": 1796430840
+      },
+      "contact_site_b": {
+        "ok": true,
+        "last_ok": 1796430840
+      },
+      "hik401": {
+        "ok": false,
+        "last_ok": 1796430240
+      }
+    }
+  },
+  "backup": {
+    "observed_at": 1796430840,
+    "latest_received_at": 1796412300,
+    "receipt_verified": true
+  },
+  "door": {
+    "observed_at": 1796430840,
+    "sites": {
+      "site_b": {
+        "event_number": 123,
+        "event_at": 1796430540,
+        "stages": {
+          "event": {
+            "status": "ok",
+            "at": 1796430540
+          },
+          "recording": {
+            "status": "ok",
+            "at": 1796430565
+          }
+        }
+      }
+    }
+  },
+  "inbox": {
+    "observed_at": 1796430840,
+    "overdue": 1,
+    "due_soon": 0
+  }
+}

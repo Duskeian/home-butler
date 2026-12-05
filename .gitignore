@@ -1,0 +1,35 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Credentials, keys & certificates
+*.pem
+*.key
+*.crt
+*.der
+*.p12
+*auth.json
+*secret*
+*recovery-key*
+*恢复密钥*
+
+# Runtime databases & logs
+*.db
+*.sqlite
+*.sqlite3
+*.log
+live-*.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# OS & editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

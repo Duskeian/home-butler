@@ -1,0 +1,23 @@
+[Unit]
+Description=Smart household tailnet monitor
+After=tailscaled.service network-online.target
+Wants=tailscaled.service network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory=household-monitor
+UMask=0077
+LoadCredential=config.json:/etc/household-monitor/config.json
+Environment=HOUSEHOLD_CONFIG=%d/config.json
+ExecStart=/usr/bin/python3 /opt/household-monitor/monitor.py
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

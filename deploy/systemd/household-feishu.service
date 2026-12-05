@@ -1,0 +1,20 @@
+[Unit]
+Description=Smart household Feishu query listener
+Wants=network-online.target
+After=network-online.target household-monitor.service
+
+[Service]
+Type=simple
+DynamicUser=yes
+LoadCredential=config.json:/etc/household-monitor/config.json
+ExecStart=/opt/household-monitor/feishu-venv/bin/python -u /opt/household-monitor/cloud_feishu.py
+Restart=on-failure
+RestartSec=15
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
