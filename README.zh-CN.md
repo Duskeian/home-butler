@@ -87,7 +87,7 @@ flowchart LR
 
 ## 门禁身份识别
 
-[`deploy/door-identity/`](deploy/door-identity/) 是一套本地优先的门禁身份识别与场景播报系统（v4.1），对应架构图中的 `door-monitor`。
+[`deploy/door-identity/`](deploy/door-identity/) 是一套本地优先的门禁身份识别与场景播报系统（v4.1），与架构图中的 `door-monitor` 互补：`door-monitor` 负责门禁事件与录像核验，`door-identity` 负责本地身份识别。
 
 - **纯 CPU 7×24h 识别**：YOLOv8 人体检测 + SCRFD 人脸检测 + ArcFace 人脸识别 + OSNet 当日穿着 ReID，4 个轻量 ONNX 引擎常驻旁路由/迷你主机，不依赖大模型。
 - **V4.1 防过度自信分层决策**：严格区分“确认身份”与“疑似身份”，疑似只提示、不进当日穿着缓存、不自动扩库。

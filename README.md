@@ -87,7 +87,7 @@ flowchart LR
 
 ## Door-Access Identity (`deploy/door-identity/`)
 
-[`deploy/door-identity/`](deploy/door-identity/) is a self-contained, local-first door-access identity and scene-reporting system (v4.1), corresponding to `door-monitor` in the architecture diagram above.
+[`deploy/door-identity/`](deploy/door-identity/) is a self-contained, local-first door-access identity and scene-reporting system (v4.1). It complements the `door-monitor` box in the architecture diagram above: `door-monitor` handles door-access events and clip verification, while `door-identity` handles local identity recognition.
 
 - **Pure-CPU 24×7 recognition**: YOLOv8 person detection + SCRFD face detection + ArcFace face embedding + OSNet same-day clothing ReID — 4 lightweight ONNX models running continuously on a side-router or mini-PC with zero LLM dependency.
 - **V4.1 anti-overconfidence tiered decision**: Strictly separates **Confirmed** vs. **Suspected** identities; suspected matches only notify and never enter the same-day clothing cache or auto-enroll.
