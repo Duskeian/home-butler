@@ -10,7 +10,7 @@ Multi-site home automation, security health checks, gas/to-do morning briefs, ro
 ## Architecture Overview
 
 ```mermaid
-flowchart TB
+flowchart LR
     subgraph SiteA["Primary Edge Router · Site A (edge-site-a)"]
         direction TB
         A_INFO["LAN: 192.168.1.2 / TS: 100.64.0.11"]

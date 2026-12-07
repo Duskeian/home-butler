@@ -10,7 +10,7 @@
 ## 架构总览
 
 ```mermaid
-flowchart TB
+flowchart LR
     subgraph SiteA["主宅旁路由 · Site A (edge-site-a)"]
         direction TB
         A_INFO["LAN: 192.168.1.2 / TS: 100.64.0.11"]
