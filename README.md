@@ -5,6 +5,20 @@
 > [!NOTE]
 > 本仓库为已脱敏的开源版本：所有真实 IP、域名、家庭住址、成员姓名、设备 ID、MAC 地址、Wi-Fi SSID 与凭据均已替换为示例占位值（RFC 5737 / RFC 6598 / RFC 1918 示例网段）。部署前请按 `.env.example` 与各脚本说明替换为你的实际环境配置。
 
+## English Overview
+
+**Home Butler** is a multi-site home automation, security patrol, and daily-brief system: a main-home edge router (Site A) + a secondary-home node (Site B) + a cloud guardian node, linked by Tailscale (WireGuard).
+
+- **Local-first door identity** (`deploy/door-identity/`, v4.1): pure-CPU 7×24h face recognition (YOLOv8 + SCRFD + ArcFace + OSNet clothing ReID), no GPU and no cloud needed. A strict confirmed-vs-suspected decision layer avoids false positives; an optional local GPU vision model and an optional cloud vision fallback (off by default) fill in when needed. Includes a web review UI for labeling and correction.
+- **Gas & inbox briefs**: gas-balance estimates remaining gas and sends a 09:00 morning brief; ai-inbox archives documents/images and tracks due tasks.
+- **AI chat & fixed commands**: opencode + feishu-bridge for AI conversation and fixed instructions via Feishu.
+- **Media & monitoring**: songloft / navidrome for home music and speaker control; beszel + asus-log-monitor for host and router security monitoring.
+- **Off-site encrypted backup**: edge databases and key scripts are encrypted with OpenSSL CMS (AES-256-GCM) and stored on the cloud node; the cloud holds ciphertext only, never the private key.
+
+**Privacy**: credentials are never committed (see `.env.example`); all IPs, domains, names, and device IDs in this repo are placeholders. The door-identity system never sends names or face embeddings to the cloud, and the cloud vision fallback is disabled by default.
+
+**Quick start**: copy `.env.example` to `.env`, adjust node IPs and coordinates, then follow the Quick Start section below. Detailed documentation under `docs/` is currently in Chinese; this section is a summary for English readers.
+
 ## 架构总览
 
 ```mermaid
