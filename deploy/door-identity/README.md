@@ -115,6 +115,12 @@ flowchart LR
 
 ## 快速开始（零 HA 最小闭环）
 
+> 以下命令都在 `deploy/door-identity/` 目录下执行。从主仓库根目录 clone 后先进入该目录：
+>
+> ```bash
+> cd deploy/door-identity
+> ```
+
 ### 1. 准备 4 个 ONNX 模型（放入 `./models/`）
 
 `door-identity` 启动时会从 `/app/data/models/`（由 Compose 从宿主机 `./models` 只读挂载）加载以下 4 个模型，请确保输入输出张量契约一致：
