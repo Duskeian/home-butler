@@ -1,0 +1,85 @@
+{
+  "version": "v4.1",
+  "calibrated_at": "2026-01-01 00:00:00",
+  "l1_face": {
+    "s1_min": 0.42,
+    "margin_min": 0.08,
+    "min_face_px": 22.0,
+    "scrfd_det_thresh": 0.36,
+    "stranger_label": "Stranger(Neg)",
+    "stranger_margin": 0.05,
+    "small_face_min_px": 16.0,
+    "small_face_s1_min": 0.44,
+    "small_face_margin_min": 0.1,
+    "suspect_min_face_px": 18.0,
+    "suspect_s1_min": 0.34,
+    "suspect_margin_min": 0.04
+  },
+  "l2_osnet": {
+    "enabled": true,
+    "osnet_cos_min": 0.76,
+    "max_time_gap_s": 600,
+    "never_identify_alone": true,
+    "same_day_enabled": true,
+    "max_entries_per_person": 6,
+    "osnet_margin_min": 0.05
+  },
+  "yolo_gating": {
+    "day_conf": 0.35,
+    "day_min_area": 1200.0,
+    "lowlight_conf": 0.18,
+    "lowlight_min_area": 800.0,
+    "lowlight_luma_thresh": 100.0,
+    "lowlight_sat_thresh": 15.0
+  },
+  "signals": {
+    "qwen4_veto_enabled": true,
+    "wifi_prior_enabled": false,
+    "wifi_prior_bonus": 0.035,
+    "wifi_window_s": 180
+  },
+  "height_prior": {
+    "enabled": false,
+    "child_names": [],
+    "adult_names": ["Alice", "Bob", "Charlie"],
+    "camera_ref": {},
+    "child_max_rel_h": 0.82,
+    "adult_min_rel_h": 0.76,
+    "veto_s1_cap": 0.55
+  },
+  "site_residents": {
+    "Entry-North": {
+      "residents": ["Alice", "Bob"],
+      "visitor_s1_min": 0.46,
+      "visitor_over_resident_margin": 0.08,
+      "visitor_min_face_px": 24.0,
+      "visitor_compete_s1_min": 0.42
+    },
+    "Entry-South": {
+      "residents": ["Charlie"],
+      "visitor_s1_min": 0.46,
+      "visitor_over_resident_margin": 0.08,
+      "visitor_min_face_px": 24.0,
+      "visitor_compete_s1_min": 0.42
+    }
+  },
+  "auto_enrich": {
+    "enabled": false,
+    "min_s1": 0.55,
+    "max_s1": 0.8,
+    "min_margin": 0.2,
+    "min_face_px": 34.0,
+    "max_auto_per_person": 15
+  },
+  "glasses_prior": {
+    "enabled": false,
+    "wearers": [],
+    "boost_s1_min": 0.26,
+    "boost_margin_min": 0.08,
+    "boost_min_face_px": 24.0,
+    "veto_s1_cap": 0.55,
+    "veto_no_glasses": true,
+    "timeout_s": 6.0
+  },
+  "family_child_prior": {}
+}

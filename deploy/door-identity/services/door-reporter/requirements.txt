@@ -1,0 +1,2 @@
+# Pure Python standard library only.
+# System dependency: ffmpeg & ffprobe must be available in PATH.

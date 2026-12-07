@@ -1,0 +1,8 @@
+{
+  "default_site": "Entry-North",
+  "sites": {
+    "Entry-North": "本站点常住成员：Alice、Bob。",
+    "Entry-South": "本站点常住成员：Charlie。"
+  },
+  "member_hints": {}
+}

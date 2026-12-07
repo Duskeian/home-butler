@@ -40,6 +40,7 @@
 | [`deploy/scripts/`](deploy/scripts/) | 边缘巡检、云端监控、飞书指令/早报、备份校验、路由器设备台账、Grok 简报等脚本 |
 | [`deploy/systemd/`](deploy/systemd/) | `systemd` 服务单元与 OpenWrt/iStoreOS 开机就绪脚本 |
 | [`deploy/readonly-butler/`](deploy/readonly-butler/) | 只读家庭状态聚合与飞书路由原型（含完整单元测试） |
+| [`deploy/door-identity/`](deploy/door-identity/) | 本地优先门禁身份识别系统 v4.1（纯 CPU 7×24h 人脸/穿着识别 + 可选本地 GPU 视觉 + 可选云端视觉兜底，含纠错台与单元测试） |
 
 ## 快速开始
 
@@ -64,6 +65,17 @@
    cd deploy/scripts
    python check-monitor.py
    ```
+
+## 门禁身份识别
+
+[`deploy/door-identity/`](deploy/door-identity/) 是一套本地优先的门禁身份识别与场景播报系统（v4.1），对应架构图中的 `door-monitor`。
+
+- **纯 CPU 7×24h 识别**：YOLOv8 人体检测 + SCRFD 人脸检测 + ArcFace 人脸识别 + OSNet 当日穿着 ReID，4 个轻量 ONNX 引擎常驻旁路由/迷你主机，不依赖大模型。
+- **V4.1 防过度自信分层决策**：严格区分“确认身份”与“疑似身份”，疑似只提示、不进当日穿着缓存、不自动扩库。
+- **可选视觉补位**：局域网 GPU 主机在线时按需拉起本地视觉大模型生成动作摘要；离线时可开启云端视觉兜底（默认关闭，仅发送去元数据的低清抽帧，不含姓名与底库）。
+- **纠错台与测试**：自带 Web 纠错台与一键入库标注；仓库自带不依赖模型权重与外网的单元测试。
+
+详见 [`deploy/door-identity/README.md`](deploy/door-identity/README.md) 与 [`deploy/door-identity/docs/architecture.md`](deploy/door-identity/docs/architecture.md)。
 
 ## Grok 集成
 

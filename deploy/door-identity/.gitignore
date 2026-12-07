@@ -1,0 +1,41 @@
+# Secrets & local environment
+.env
+*.key
+*.pem
+**/key
+services/local-vision-pc/key
+
+# Personal biometric / event data
+*.npz
+*.db
+*.sqlite
+*.sqlite3
+*.jpg
+*.jpeg
+*.png
+*.mp4
+*.avi
+*.mkv
+
+# Model weights
+*.onnx
+*.pt
+*.pth
+*.gguf
+*.bin
+
+# Local overrides & runtime state
+config/local/
+config/thresholds.json
+config/site_profiles.json
+data/
+models/
+
+# Python / OS / Backups
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.bak*
+.DS_Store
+Thumbs.db
