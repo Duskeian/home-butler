@@ -1,138 +1,140 @@
 # home-door-identity
 
+**English** | [简体中文](README.zh-CN.md)
+
 > **Local-first door-access identity & scene-reporting system.**  
-> 7×24h 纯 CPU 本地身份识别 + 按需本地 GPU 视觉大模型摘要 + 可选云端视觉兜底。
+> 24×7 pure-CPU local identity recognition + on-demand local GPU vision summary + optional cloud VLM fallback.
 
 ---
 
-## 适合谁
+## Who Is This For
 
-- **有迷你主机 / 旁路由 + IP 摄像头 + Home Assistant 的自托管用户**：x86_64/ARM64 Linux、≥2 GiB 可用内存，纯 CPU 就能 7×24h 常驻，不用 GPU、不用上云、不用订阅。
-- **不想用云端门铃的人**：Ring、Nest 这类要上云、要订阅、数据出内网；这套系统默认全部本地，云端兜底默认关闭。
-- **想要“认不出就说不知道”、而不是猜错的人**：V4.1 的核心就是防过度自信，宁可报“疑似/未知”也不错认。
+- **Self-hosters with a mini-PC / side-router + IP camera + Home Assistant**: x86_64/ARM64 Linux with >= 2 GiB free RAM; runs 24×7 on CPU alone — no GPU, no cloud, and no subscription required.
+- **Users avoiding cloud doorbells**: Unlike Ring or Nest, which upload footage and require subscriptions, everything runs locally by default and cloud fallback is disabled out of the box.
+- **Precision-first users who prefer "I don't know" over a wrong guess**: V4.1 is designed specifically to prevent overconfidence — it would rather report `Suspected` or `Unknown` than misidentify someone.
 
-## 与同类方案的区别
+## How It Compares
 
-| 方案 | 定位 | 识别 | 硬件 | 备注 |
+| Solution | Focus | Recognition | Hardware | Notes |
 | --- | --- | --- | --- | --- |
-| Frigate | 完整 NVR（录像 + 物体检测） | 物体检测为主，不做人脸身份 | 推荐 Coral TPU/GPU，CPU 也能跑但吃力 | 功能最全，但不是为“门口认人”设计的 |
-| Double Take | Frigate 的人脸识别插件 | 依赖 Frigate + 外部人脸后端（CompreFace / DeepStack 等） | 随 Frigate | 需要先跑通 Frigate，再接人脸服务 |
-| CodeProject.AI | 通用人脸 / 物体 AI 服务器 | 模块多，人脸、物体、场景都有 | 较重，Windows/.NET 倾向 | 通用后端，不是开箱即用的门禁系统 |
-| **home-door-identity（本项目）** | **门口身份识别专用** | **人脸 + 穿着 ReID，确认/疑似分层** | **纯 CPU 迷你主机即可** | **独立运行，不依赖 Frigate；自带纠错台；默认不出内网** |
+| Frigate | Full NVR (recording + object detection) | Primarily object detection; no native face ID | Recommends Coral TPU/GPU; CPU works with higher load | Most feature-rich NVR, but not built specifically for entryway identity |
+| Double Take | Face-recognition add-on for Frigate | Depends on Frigate + external face backend (CompreFace / DeepStack, etc.) | Follows Frigate | Requires setting up Frigate first, then wiring a face backend |
+| CodeProject.AI | General-purpose face / object AI server | Multi-module (faces, objects, scenes) | Heavier; Windows/.NET-oriented | General AI backend rather than a turnkey door-identity pipeline |
+| **home-door-identity (this project)** | **Dedicated entryway identity recognition** | **Face + clothing ReID with Confirmed / Suspected tiers** | **Pure-CPU mini-PC is enough** | **Standalone (no Frigate required); built-in review UI; stays inside LAN by default** |
 
-一句话：Frigate 是“看家录像”，Double Take 是“给 Frigate 加人脸”，CodeProject.AI 是“通用 AI 后台”；这个项目是“门口认人”本身，只做这一件事，并且只认有把握的。
-
----
-
-## 核心特性
-
-1. **纯 CPU 7×24h 独立识别（`door-identity`）**
-   - 在无 GPU 的旁路由 / 迷你主机（x86_64/ARM64 Linux，建议 ≥2 GiB 可用内存）上常驻 4 个轻量 ONNX 引擎：**YOLOv8 人体检测 + SCRFD 人脸检测 + ArcFace 512 维人脸识别 + OSNet 512 维当日穿着 ReID**。
-   - **不依赖任何大模型**即可完成日常成员识别，自带 Web 纠错台与一键入库标注。
-2. **V4.1 防过度自信分层决策**
-   - 严格区分 **`确认身份`（`s1 >= 0.42, margin >= 0.08`）** 与 **`疑似身份`（`0.34–0.42`，仅提示不进当日穿着缓存）**。
-   - 支持站点常住成员时间窗、竞争访客防误判阻断、L2 跨身份边际检查（`osnet_cos >= 0.76, margin >= 0.05`）以及可选单目透视身高先验。
-3. **按需本地 GPU 视觉补位（`local-vision-pc`，可选实验组件）**
-   - 当局域网 GPU 主机在线时，由轻量守护进程按需拉起 `llama-server`（如 `Qwen4-35B-A3B`）生成 1–2 句动作与衣着摘要；空闲 125 秒自动卸载释放显存。
-4. **可选云端视觉兜底（`door-reporter`，默认关闭）**
-   - 当本地 GPU 主机离线且仍有未确认人员时，才触发 OpenAI 兼容多模态 API（受每日/每月 SQLite 配额账本限制）。
-   - **数据边界说明**：云端请求**不发送**姓名、人脸底库向量或站点档案，仅发送裁剪时间戳并去元数据的低清抽帧（`768px` JPEG）与通用场景 Prompt；但在**同一段视频同时包含已确认人员与未知人员**的混合事件中，启用云端兜底仍会发送该事件的整组抽帧（画面本身仍可能包含可识别的人脸或环境特征）。如要求绝对不出内网，请保持 `CLOUD_VLM_ENABLED=false`。
+In short: Frigate is for NVR recording, Double Take adds face recognition onto Frigate, and CodeProject.AI is a general AI backend; this project does one job — entryway identity — and only calls a name when it is confident.
 
 ---
 
-## V4.1 阈值与调参思路
+## Core Features
 
-设计原则只有一条：**宁可认不出，也不认错**（精确率优先于召回率）。所有阈值都围绕这个原则定，默认值在 `config/thresholds.example.json`（`l1_face` / `l2_osnet` / `site_residents` / `height_prior`）。
+1. **Pure-CPU 24×7 Standalone Recognition (`door-identity`)**
+   - Runs 4 lightweight ONNX models continuously on a GPU-less side-router or mini-PC (x86_64/ARM64 Linux, >= 2 GiB free RAM recommended): **YOLOv8 person detection + SCRFD face detection + ArcFace 512-d face embedding + OSNet 512-d same-day clothing ReID**.
+   - Identifies household members **without any LLM**, and includes a built-in web Review UI for one-click gallery enrollment.
+2. **V4.1 Anti-Overconfidence Tiered Decision**
+   - Strictly separates **`Confirmed` (`s1 >= 0.42, margin >= 0.08`)** from **`Suspected` (`0.34–0.42`, notify-only and never enters the same-day clothing cache)**.
+   - Supports per-site resident time windows, competitive visitor blocking, L2 cross-identity margin checks (`osnet_cos >= 0.76, margin >= 0.05`), and an optional monocular perspective height prior.
+3. **On-Demand Local GPU Vision Summary (`local-vision-pc`, optional experimental component)**
+   - When a LAN GPU host is online, a lightweight daemon starts `llama-server` (e.g., `Qwen4-35B-A3B`) on demand to produce a 1–2 sentence action and outfit summary, then automatically unloads after 125s idle to free VRAM.
+4. **Optional Cloud VLM Fallback (`door-reporter`, disabled by default)**
+   - Triggered only when the local GPU host is offline and unconfirmed people remain, using an OpenAI-compatible multimodal API capped by daily/monthly SQLite quota ledgers.
+   - **Data boundary notice**: Cloud requests **never** send names, face gallery embeddings, or site profiles — only timestamp-cropped, metadata-stripped low-res frames (`768px` JPEG) with a generic scene prompt. However, in **mixed events where the same clip contains both confirmed and unknown people**, enabling cloud fallback still sends the full event frame set (the images themselves may still contain recognizable faces or surroundings). Keep `CLOUD_VLM_ENABLED=false` if nothing may leave your LAN.
 
-### L1 人脸：三档判定
+---
 
-| 档位 | 条件 | 含义 |
+## V4.1 Thresholds & Tuning Guide
+
+One design rule governs everything: **better a miss than a false positive** (precision over recall). All defaults live in `config/thresholds.example.json` (`l1_face` / `l2_osnet` / `site_residents` / `height_prior`).
+
+### L1 Face: Three Decision Tiers
+
+| Tier | Condition | Meaning |
 | --- | --- | --- |
-| 确认身份 | 人脸 ≥22px 且 `s1 ≥ 0.42` 且 `margin ≥ 0.08` | 只有分数够高、且明显高于第二名，才叫出名字 |
-| 确认身份（小脸通道） | 人脸 16–22px 且 `s1 ≥ 0.44` 且 `margin ≥ 0.10` | 脸越小特征越不可靠，门槛反而更高 |
-| 疑似身份 | 人脸 ≥18px 且 `s1 ≥ 0.34` 且 `margin ≥ 0.04` | 只提示、不进当日穿着缓存、不自动扩库，等人工在纠错台确认 |
-| 陌生人 / 未确认 | 低于疑似线 | 报“陌生人”或“未确认”，不猜名字 |
+| Confirmed | Face >= 22px and `s1 >= 0.42` and `margin >= 0.08` | Calls out a name only when score is high enough and clearly ahead of #2 |
+| Confirmed (small-face lane) | Face 16–22px and `s1 >= 0.44` and `margin >= 0.10` | Smaller faces carry noisier features, so the bar is raised |
+| Suspected | Face >= 18px and `s1 >= 0.34` and `margin >= 0.04` | Notify-only; excluded from same-day clothing cache and auto-enroll until confirmed in Review UI |
+| Stranger / Unconfirmed | Below the suspected bar | Reports "Stranger" or "Unconfirmed" without guessing a name |
 
-**为什么是 0.42 / 0.08？** `s1` 是 ArcFace 余弦相似度，0.42 是在实测的摄像头角度、光照下能把家人和访客稳定分开的下限；`margin`（第一名与第二名的分差）≥0.08 是为了防止两个长得像的人互相顶掉——只看绝对分不够，必须“赢得清楚”。小脸通道把 `s1` 提到 0.44、`margin` 提到 0.10，是因为小脸的有效特征少，更容易撞分。
+**Why `0.42 / 0.08`?** `s1` is the ArcFace cosine similarity; `0.42` is the practical floor that reliably separates household members from visitors under real doorway angles and lighting. Requiring `margin >= 0.08` (gap between #1 and #2) prevents two similar-looking people from trading places — a high absolute score alone is not enough; the winner must win cleanly. The small-face lane tightens this to `0.44 / 0.10` because fewer pixels mean higher collision risk.
 
-### 访客更严格
+### Stricter Rules for Visitors
 
-非常住成员（访客）想被直接叫出名字，门槛更高：人脸 ≥24px 且 `s1 ≥ 0.46`，且要比常住成员最高分高出 `0.08` 以上。因为系统对访客没有“应该出现”的先验，宁可漏报也不错报。
+Non-resident (visitor) profiles face a higher bar for direct naming: face `>= 24px`, `s1 >= 0.46`, and at least `0.08` above the top resident score. Because the system has no prior expectation of a visitor appearing, it prefers a miss over a false callout.
 
-**竞争阻断**：即使访客没达到直接叫名门槛，只要其分数 `≥0.42` 或高于常住最高分，就会参与常住成员的 `margin` 竞争计算——防止一个高分访客把常住成员“挤”成误确认。
+**Competition blocking**: Even when a visitor does not clear the direct-naming bar, any visitor score `>= 0.42` or above the top resident score still competes in the resident's `margin` calculation — preventing a strong visitor match from squeezing a resident into a false confirmation.
 
-### L2 当日穿着接力：只做“接力”，不单独认人
+### L2 Same-Day Clothing Relay: Corroboration Only, Never Standalone
 
-穿着（OSNet）本身比人脸弱得多，所以 L2 绝不单独认人，只在同时满足以下全部条件时才做接力：
+Clothing appearance (OSNet) is far weaker than face features, so L2 never identifies someone on its own. It only relays an identity when **all** of the following hold:
 
-- 当日同站点已有该成员的**确认**缓存（`never_identify_alone=true`）；
-- 同自然日、同站点、不跨成人/儿童集合；
-- 相对身高差 `|Δrel_h| ≤ 0.22`；
-- 穿着余弦 `osnet_cos ≥ 0.76`，且 Top-1 与 Top-2 不同成员的分差 `≥ 0.05`。
+- A **confirmed** cache entry for that member already exists on the same day at the same site (`never_identify_alone=true`);
+- Same calendar day, same site, and no cross-group matching between adults and children;
+- Relative height difference `|Δrel_h| <= 0.22`;
+- Clothing cosine similarity `osnet_cos >= 0.76`, with a Top-1 vs. Top-2 different-member margin `>= 0.05`.
 
-任何一条不满足就降级为疑似或未知。穿着是“佐证”，不是“证据”。
+If any single condition fails, the result degrades to `Suspected` or `Unknown`. Clothing is corroborating evidence, never primary proof.
 
-### 身高透视先验（可选，默认关闭）
+### Perspective Height Prior (Optional, Off by Default)
 
-按站点配置地面脚点 `y2` 做透视校准后，当 `s1 < 0.55` 时，否决明显不合理的成人/儿童误判（例如把小孩认成大人）。默认关闭，因为需要逐站点标定；开启前先确认你的摄像头角度和标定值。
+Using per-site ground foot-point `y2` perspective calibration, when `s1 < 0.55`, this vetoes physically implausible adult/child misidentifications (such as mistaking a child for an adult). Disabled by default because each camera angle requires site-specific calibration.
 
-### 调参建议
+### Tuning Tips
 
-- **误认（把 A 认成 B）**：先收紧 `s1_min`（如 0.42→0.45）和 `margin_min`（如 0.08→0.10），再看是不是底库里有长得像的两个人需要拆分或补拍角度。
-- **漏认（家人总报疑似/未知）**：先检查底库质量（是否只有一张正脸、有没有戴眼镜/帽子的样本），再放宽 `suspect_s1_min`（如 0.34→0.32）让更多进疑似、由人工在纠错台确认后入库，不要直接放宽确认线。
-- **访客总被误认成家人**：收紧 `visitor_s1_min`（如 0.46→0.48）或提高 `visitor_over_resident_margin`。
-- 改阈值后用 `tests/test_v41_core.py` 回归，并到纠错台看一批真实事件再定。
+- **False positives (A misidentified as B)**: Tighten `s1_min` (e.g., `0.42 -> 0.45`) and `margin_min` (e.g., `0.08 -> 0.10`) first, then check whether two similar-looking gallery profiles need cleaner samples or extra angles.
+- **False negatives (residents frequently marked Suspected/Unknown)**: Inspect gallery quality first (do they only have one frontal shot? any glasses/hat samples?), then lower `suspect_s1_min` slightly (e.g., `0.34 -> 0.32`) so more clips reach the Review UI for manual confirmation — avoid lowering the Confirmed threshold directly.
+- **Visitors misidentified as residents**: Raise `visitor_s1_min` (e.g., `0.46 -> 0.48`) or increase `visitor_over_resident_margin`.
+- After any threshold change, run `tests/test_v41_core.py` for regression and inspect a batch of real events in the Review UI before locking it in.
 
 ---
 
-## 整体架构
+## Architecture
 
 ```mermaid
 flowchart LR
-    HA[Home Assistant 门磁/传感器] --> Trigger[examples/ha_rtsp_trigger.py<br/>ffmpeg 抓取 10s RTSP 视频]
-    Trigger --> Reporter[door-reporter<br/>融合调度与播报]
-    Reporter -->|POST /api/identify| Identity[door-identity V4.1<br/>纯 CPU 4x ONNX + Review UI]
-    Identity -->|confirmed / suspected / unknown| Reporter
+    HA["Home Assistant Door/Motion Sensor"] --> Trigger["examples/ha_rtsp_trigger.py\nffmpeg captures 10s RTSP clip"]
+    Trigger --> Reporter["door-reporter\nFusion & Notification"]
+    Reporter -->|"POST /api/identify"| Identity["door-identity V4.1\nPure-CPU 4x ONNX + Review UI"]
+    Identity -->|"confirmed / suspected / unknown"| Reporter
 
-    Reporter -->|可选 PC 在线: 动作摘要| LocalPC[local-vision-pc<br/>按需拉起 llama-server<br/>125s 空闲卸载]
-    Reporter -->|可选 PC 离线且有未知人员| Cloud[Cloud VLM API<br/>仅发去元数据抽帧, 零姓名/零档案]
-    Reporter -->|最终消息| Webhook[Webhook 通知]
+    Reporter -->|"Optional PC online: action summary"| LocalPC["local-vision-pc\nOn-demand llama-server\n125s idle unload"]
+    Reporter -->|"Optional PC offline & unknown present"| Cloud["Cloud VLM API\nStripped frames only, zero names/profiles"]
+    Reporter -->|"Final message"| Webhook["Webhook Notification"]
 ```
 
 ---
 
-## 数据流与隐私边界
+## Data Flow & Privacy Boundaries
 
-| 数据类型 | 本地识别服务 (`door-identity`) | 本地 GPU 主机 (`local-vision-pc`) | 第三方云端 (`door-reporter` 可选) |
+| Data Type | Local Identity Service (`door-identity`) | Local GPU Host (`local-vision-pc`) | Third-Party Cloud (`door-reporter`, optional) |
 | :--- | :---: | :---: | :---: |
-| 原始门禁视频 / 人脸裁剪图 | ✅ 本地存储 | ❌ 仅传 1–3 张抽帧 | ⚠️ 开启后传 2–3 张去元数据低清帧 |
-| 人脸底库向量 (`.npz`) / 当日缓存 | ✅ 本地存储 | ❌ 不接触 | ❌ **永不发送** |
-| 成员姓名 / 站点档案 | ✅ 本地配置 | ⚠️ 仅作文字 Prompt 提示 | ❌ **永不发送** |
+| Raw door clips / face crops | ✅ Stored locally | ❌ 1–3 sampled frames only | ⚠️ When enabled: 2–3 stripped low-res frames |
+| Face gallery embeddings (`.npz`) / daily cache | ✅ Stored locally | ❌ Never accessed | ❌ **Never sent** |
+| Member names / site profiles | ✅ Local config | ⚠️ Text prompt hint only | ❌ **Never sent** |
 
-> **安全提示**：`docker-compose.example.yml` 默认将纠错台绑定在 `127.0.0.1:18491`。如需在局域网其他设备访问，请先在 `.env` 设置强随机 `REVIEW_UI_TOKEN`，并在访问 URL 后附带 `?token=...` 或请求头 `Authorization: Bearer ...`。
+> **Security notice**: `docker-compose.example.yml` binds the Review UI to `127.0.0.1:18491` by default. If you need LAN access from another device, set a strong random `REVIEW_UI_TOKEN` in `.env` first and pass `?token=...` in the URL or `Authorization: Bearer ...` in request headers.
 
 ---
 
-## 快速开始（零 HA 最小闭环）
+## Quick Start (Minimal Zero-HA Loop)
 
-> 以下命令都在 `deploy/door-identity/` 目录下执行。从主仓库根目录 clone 后先进入该目录：
+> Run all commands below inside `deploy/door-identity/`. After cloning the root repository, enter this directory first:
 >
 > ```bash
 > cd deploy/door-identity
 > ```
 
-### 1. 准备 4 个 ONNX 模型（放入 `./models/`）
+### 1. Prepare the 4 ONNX Models (Place in `./models/`)
 
-`door-identity` 启动时会从 `/app/data/models/`（由 Compose 从宿主机 `./models` 只读挂载）加载以下 4 个模型，请确保输入输出张量契约一致：
+`door-identity` loads the following 4 models from `/app/data/models/` (mounted read-only from `./models` by Compose). Ensure your exported models match these exact input/output tensor contracts:
 
-| 文件名 | 用途 | 输入张量契约 | 输出张量契约 | 来源与许可提示 |
+| Filename | Purpose | Input Tensor Contract | Output Tensor Contract | Source & License Notice |
 | :--- | :--- | :--- | :--- | :--- |
-| `yolo26l-dml-960x544.onnx` | 人体检测 | RGB `float32 [1,3,544,960]` (`0..1`) | `[1,N,6]` (`x1,y1,x2,y2,score,cls`, `cls==0` 为人，含端到端 NMS) | Ultralytics YOLO ONNX 导出（`imgsz=544,960 nms=True`）；需遵守对应 YOLO 版本上游许可 |
-| `det_10g.onnx` | SCRFD 人脸检测 | BGR→RGB `float32 [1,3,640,640]` (`(x-127.5)/128`) | 9 路输出（stride 8/16/32 的 scores/bboxes/kps，每格 2 anchor） | InsightFace `buffalo_l`（**上游权重限非商业研究用途**） |
-| `w600k_r50.onnx` | ArcFace 人脸特征 | RGB `float32 [1,3,112,112]` (`(x-127.5)/127.5`) | `[1,512]` L2 归一化向量 | InsightFace `buffalo_l`（**上游权重限非商业研究用途**） |
-| `osnet_ain_x1_0_msmt17.onnx` | OSNet 穿着 ReID | RGB `float32 [N,3,256,128]` (动态 batch, ImageNet 均值方差) | `[N,512]` L2 归一化向量 | Torchreid ONNX 导出（遵守上游开源许可） |
+| `yolo26l-dml-960x544.onnx` | Person detection | RGB `float32 [1,3,544,960]` (`0..1`) | `[1,N,6]` (`x1,y1,x2,y2,score,cls`, `cls==0` = person, end-to-end NMS included) | Ultralytics YOLO ONNX export (`imgsz=544,960 nms=True`); subject to upstream YOLO license |
+| `det_10g.onnx` | SCRFD face detection | BGR->RGB `float32 [1,3,640,640]` (`(x-127.5)/128`) | 9 outputs (scores/bboxes/kps for strides 8/16/32, 2 anchors per cell) | InsightFace `buffalo_l` (**upstream weights restricted to non-commercial research use**) |
+| `w600k_r50.onnx` | ArcFace face embedding | RGB `float32 [1,3,112,112]` (`(x-127.5)/127.5`) | `[1,512]` L2-normalized vector | InsightFace `buffalo_l` (**upstream weights restricted to non-commercial research use**) |
+| `osnet_ain_x1_0_msmt17.onnx` | OSNet clothing ReID | RGB `float32 [N,3,256,128]` (dynamic batch, ImageNet mean/std) | `[N,512]` L2-normalized vector | Torchreid ONNX export (subject to upstream open-source license) |
 
-### 2. 复制配置与环境变量
+### 2. Copy Configs & Environment File
 
 ```bash
 cp .env.example .env
@@ -140,34 +142,34 @@ cp config/thresholds.example.json config/thresholds.json
 cp config/site_profiles.example.json config/site_profiles.json
 ```
 
-按你的实际站点与成员修改 `.env`、`config/thresholds.json` 和 `config/site_profiles.json`（均已加入 `.gitignore`）。
+Edit `.env`, `config/thresholds.json`, and `config/site_profiles.json` for your sites and household members (all three are in `.gitignore`).
 
-### 3. 启动 CPU 识别服务并等待就绪
+### 3. Start the CPU Identity Service & Wait for Ready
 
 ```bash
 docker compose -f docker-compose.example.yml up -d --build door-identity
 ```
 
-检查健康状态：
+Check health:
 
 ```bash
 curl http://127.0.0.1:18491/health
 ```
 
-### 4. 单段样片 Dry-Run 闭环测试（无需 Home Assistant）
+### 4. Single-Clip Dry-Run (No Home Assistant Required)
 
-将一段测试 `.mp4` 放入 `./data/clips/test.mp4` 后执行：
+Place a test `.mp4` at `./data/clips/test.mp4` and run:
 
 ```bash
 docker compose -f docker-compose.example.yml run --rm --no-deps --entrypoint python3 ha-trigger \
   -c "import sys; sys.path.insert(0, '/app/reporter'); import door_split_report as dsr; print(dsr.query_identity('clips/test.mp4', 'Entry-North'))"
 ```
 
-首次运行时底库为空，服务会正常返回 `unknown` 并在纠错台生成裁剪图；打开 `http://127.0.0.1:18491/` 点击成员按钮即可完成首次建库。
+With an empty initial gallery, the service returns `unknown` and saves face/body crops to the Review UI. Open `http://127.0.0.1:18491/` and click a member button to enroll your first gallery entries.
 
-### 5. （可选）启用 Home Assistant 实时监听
+### 5. (Optional) Enable Live Home Assistant Listener
 
-在 `.env` 中配置 `HA_WS_URL`、`HA_TOKEN` 和 `SENSOR_MAP_JSON` 后，用 `--profile ha` 启动：
+Set `HA_WS_URL`, `HA_TOKEN`, and `SENSOR_MAP_JSON` in `.env`, then start with `--profile ha`:
 
 ```bash
 docker compose -f docker-compose.example.yml --profile ha up -d
@@ -175,9 +177,9 @@ docker compose -f docker-compose.example.yml --profile ha up -d
 
 ---
 
-## 离线测试
+## Offline Tests
 
-仓库自带不依赖模型权重和外网的单元测试：
+The repository includes unit tests that require no model weights or internet access:
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -v
@@ -187,5 +189,5 @@ PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -v
 
 ## License
 
-本仓库自研代码采用 [MIT License](LICENSE)。  
-上述第三方 ONNX 模型权重不包含在本仓库中，下载与使用需分别遵守各自上游许可证（特别是 InsightFace `buffalo_l` 模型的非商业研究用途限制）。
+First-party code in this repository is licensed under the [MIT License](LICENSE).  
+The third-party ONNX model weights listed above are not included in this repository and remain subject to their respective upstream licenses (notably InsightFace `buffalo_l` non-commercial research terms).
