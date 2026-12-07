@@ -7,22 +7,31 @@
 
 ## 架构总览
 
-```text
-+-----------------------+        Tailscale (WireGuard)        +-----------------------+
-|   主宅旁路由 (Site A)  | <---------------------------------> |   云端守护节点 (Cloud)  |
-|   edge-site-a         |   心跳 / 备份密文 / 状态快照        |   cloud-node          |
-|   192.168.1.2         |                                     |   203.0.113.10        |
-|   100.64.0.11         |                                     |   100.64.0.10         |
-+-----------+-----------+                                     +-----------+-----------+
-            |                                                             |
-            | 内网服务 & Docker 容器                                        | 定时探活 & 飞书告警
-            v                                                             v
-  - door-monitor (门禁事件 & 录像核验)                           +-----------------------+
-  - gas-balance (燃气估算 & 09:00 早报)                          |   副宅节点 (Site B)    |
-  - ai-inbox (文档/图片归档 & 到期待办)                            |   edge-site-b         |
-  - opencode + feishu-bridge (AI 对话 & 固定指令)                 |   100.64.0.12         |
-  - songloft / navidrome (家庭音乐 & 音箱播控)                     |   NVR: 10.10.0.100    |
-  - beszel + asus-log-monitor (主机与路由器安全监控)              +-----------------------+
+```mermaid
+flowchart TB
+    subgraph A["主宅旁路由 · Site A (edge-site-a)"]
+        A_net["LAN 192.168.1.2 · TS 100.64.0.11"]
+        subgraph A_svc["内网服务 & Docker 容器"]
+            door["door-monitor<br/>门禁事件 & 录像核验"]
+            gas["gas-balance<br/>燃气估算 & 09:00 早报"]
+            inbox["ai-inbox<br/>文档 / 图片归档 & 到期待办"]
+            oc["opencode + feishu-bridge<br/>AI 对话 & 固定指令"]
+            music["songloft / navidrome<br/>家庭音乐 & 音箱播控"]
+            mon["beszel + asus-log-monitor<br/>主机与路由器安全监控"]
+        end
+    end
+
+    subgraph C["云端守护节点 · Cloud (cloud-node)"]
+        C_net["公网 203.0.113.10 · TS 100.64.0.10"]
+    end
+
+    subgraph B["副宅节点 · Site B (edge-site-b)"]
+        B_net["TS 100.64.0.12"]
+        B_nvr["NVR 10.10.0.100"]
+    end
+
+    A <-->|"Tailscale (WireGuard)<br/>心跳 / 备份密文 / 状态快照"| C
+    C -->|"定时探活 & 飞书告警"| B
 ```
 
 ## 目录结构
