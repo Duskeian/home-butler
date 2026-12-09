@@ -1,0 +1,12 @@
+.env
+data/
+out/
+cache/
+automation/
+config/benchmark_books.json
+*.jar
+index.html
+bookSource*.json
+curated_*.json
+__pycache__/
+*.pyc

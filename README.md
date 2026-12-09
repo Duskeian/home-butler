@@ -22,6 +22,7 @@ flowchart LR
             S4["opencode + feishu-bridge\nAI chat & fixed commands"]
             S5["songloft / navidrome\nHome music & speaker playback"]
             S6["beszel + asus-log-monitor\nHost & router security monitoring"]
+            S7["reader\nPrivate novel library & curated sources"]
         end
         A_INFO --- A_SVC
     end
@@ -60,6 +61,7 @@ flowchart LR
 | [`deploy/systemd/`](deploy/systemd/) | `systemd` service units and OpenWrt/iStoreOS boot-readiness init script |
 | [`deploy/readonly-butler/`](deploy/readonly-butler/) | Read-only home state aggregator and Feishu routing prototype with unit tests *(Chinese docs)* |
 | [`deploy/door-identity/`](deploy/door-identity/) | **Bilingual (`EN`/`ZH`)** — Local-first door-access identity system v4.1 (pure-CPU 24×7 face + clothing ReID, optional local GPU vision, optional cloud fallback, review UI & unit tests) |
+| [`deploy/reader/`](deploy/reader/) | **Bilingual (`EN`/`ZH`)** — Private novel reader module (Legado Web 3.0 Docker Compose, mobile/iOS PWA UI patch v5, eye-care default config, and serial-freshness book-source curation scripts) |
 
 ## Quick Start
 
@@ -95,6 +97,16 @@ flowchart LR
 - **Review UI & tests**: Includes a built-in web correction UI for one-click enrollment and offline unit tests requiring no model weights or network access.
 
 See [`deploy/door-identity/README.md`](deploy/door-identity/README.md) and [`deploy/door-identity/docs/architecture.md`](deploy/door-identity/docs/architecture.md) *(architecture doc in Chinese)*.
+
+## Private Reader Library (`deploy/reader/`)
+
+[`deploy/reader/`](deploy/reader/) packages the private mobile novel reader (`reader` in the architecture diagram above), built on `ddsderek/reader:latest` (Legado Web 3.0) with zero-password LAN/Tailscale isolation.
+
+- **Isolated Docker Compose (`1 GiB` cap)**: Binds only to LAN/localhost (and optional Tailscale IP) with a `1024m` memory limit (~400 MiB idle RAM, <1% CPU).
+- **Non-invasive UI patch (`reader-custom.jar`)**: Injects 5 themes, explicit search buttons, pure-CSS mobile default-collapsed sidebar, and iOS Home Screen PWA auto-update + refresh button into `index.html` without touching backend code.
+- **Serial-freshness source curation**: A 4-stage pipeline (`curate_book_sources.py` + `verify_serial_all.py`) filters public feeds at low concurrency (`workers=3`) against live ongoing serials to eliminate stale/abandoned sites while protecting active bookshelf origins.
+
+See [`deploy/reader/README.md`](deploy/reader/README.md) and [`deploy/reader/docs/architecture.md`](deploy/reader/docs/architecture.md) *(architecture doc in Chinese)*.
 
 ## Grok Integration
 

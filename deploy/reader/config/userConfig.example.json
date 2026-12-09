@@ -1,0 +1,17 @@
+{
+  "theme": 0,
+  "autoTheme": false,
+  "readMethod": "左右滑动",
+  "clickMethod": "自动",
+  "animateMSTime": 0,
+  "selectionAction": "忽略",
+  "fontSize": 20,
+  "lineHeight": 1.7,
+  "paragraphSpace": 0.65,
+  "horizontalPadding": 8,
+  "customConfig": {
+    "name": "专属护眼绿",
+    "backgroundColor": "#C8ECC8",
+    "textColor": "#162B16"
+  }
+}

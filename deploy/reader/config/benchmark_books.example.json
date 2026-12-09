@@ -1,0 +1,12 @@
+{
+  "fallback_books": [
+    "BookTitleA",
+    "BookTitleB"
+  ],
+  "max_books": 2,
+  "weekly_fail_threshold": 2,
+  "weekly_freshness_ratio": 0.75,
+  "monthly_min_enabled": 40,
+  "monthly_target_enabled": 65,
+  "monthly_max_add": 15
+}
