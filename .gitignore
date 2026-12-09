@@ -33,3 +33,7 @@ venv/
 Thumbs.db
 .vscode/
 .idea/
+
+# Backup & rollback files
+*.bak*
+*.before-*

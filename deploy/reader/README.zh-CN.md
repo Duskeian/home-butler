@@ -2,7 +2,7 @@
 
 [English](README.md) | **简体中文**
 
-基于 [`ddsderek/reader:latest`](https://hub.docker.com/r/ddsderek/reader)（Legado Web 3.0）构建的独立私人小说阅读模块，提供**免密内网隔离部署、移动端 & iOS PWA 增强补丁（v5）、护眼绿默认排版配置，以及基于在榜连载书同步率的书源精选工具链**。
+基于 Legado Web 3.0（[`ddsderek/reader`](https://hub.docker.com/r/ddsderek/reader)，部署时固定镜像 digest）构建的独立私人小说阅读模块，提供**免密内网隔离部署、移动端 & iOS PWA 增强补丁（v5）、护眼绿默认排版配置，以及基于在榜连载书同步率的书源精选工具链**。
 
 > [!WARNING]
 > **安全与合规说明**
@@ -92,6 +92,7 @@ docker start reader
 
 ```bash
 # 启动临时隔离测试容器
+# （沙盒用 :latest 是有意的：一次性容器；生产部署固定 digest，见 docker-compose.example.yml）
 docker run -d --name reader-sandbox --rm --memory=1024m -p 127.0.0.1:4397:8080 ddsderek/reader:latest
 
 # 第一步：聚合公开源并做 HTTP 连通预筛 -> ./cache/http_alive.json

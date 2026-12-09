@@ -104,7 +104,7 @@ See [`deploy/door-identity/README.md`](deploy/door-identity/README.md) and [`dep
 
 ## Private Reader Library (`deploy/reader/`)
 
-[`deploy/reader/`](deploy/reader/) packages the private mobile novel reader (`reader` in the architecture diagram above), built on `ddsderek/reader:latest` (Legado Web 3.0) with zero-password LAN/Tailscale isolation.
+[`deploy/reader/`](deploy/reader/) packages the private mobile novel reader (`reader` in the architecture diagram above), built on Legado Web 3.0 (`ddsderek/reader`, pinned to a fixed image digest at deploy time) with zero-password LAN/Tailscale isolation.
 
 - **Isolated Docker Compose (`1 GiB` cap)**: Binds only to LAN/localhost (and optional Tailscale IP) with a `1024m` memory limit (~400 MiB idle RAM, <1% CPU).
 - **Non-invasive UI patch (`reader-custom.jar`)**: Injects 5 themes, explicit search buttons, pure-CSS mobile default-collapsed sidebar, and iOS Home Screen PWA auto-update + refresh button into `index.html` without touching backend code.

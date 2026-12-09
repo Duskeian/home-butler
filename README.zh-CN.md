@@ -64,7 +64,7 @@ flowchart LR
 | [`deploy/scripts/`](deploy/scripts/) | 边缘巡检、云端监控、飞书指令/早报、备份校验、路由器设备台账、Grok 简报等脚本 |
 | [`deploy/systemd/`](deploy/systemd/) | `systemd` 服务单元与 OpenWrt/iStoreOS 开机就绪脚本 |
 | [`deploy/readonly-butler/`](deploy/readonly-butler/) | 只读家庭状态聚合与飞书路由原型（含完整单元测试） |
-| [`deploy/door-identity/`](deploy/door-identity/) | 本地优先门禁身份识别系统 v4.1（纯 CPU 7×24h 人脸/穿着识别 + 可选本地 GPU 视觉 + 可选云端视觉兜底，含纠错台与单元测试） |
+| [`deploy/door-identity/`](deploy/door-identity/) | **中英双语** — 本地优先门禁身份识别系统 v4.1（纯 CPU 7×24h 人脸/穿着识别 + 可选本地 GPU 视觉 + 可选云端视觉兜底，含纠错台与单元测试） |
 | [`deploy/reader/`](deploy/reader/) | **中英双语** — 私人小说书库模块（Legado Web 3.0 独立编排、移动端/iOS PWA 增强补丁 v5、护眼默认配置与连载同步度书源精选脚本） |
 
 ## 快速开始
@@ -104,7 +104,7 @@ flowchart LR
 
 ## 私人书库（`deploy/reader/`）
 
-[`deploy/reader/`](deploy/reader/) 封装了家庭私人小说阅读服务（对应架构图中的 `reader`），基于 `ddsderek/reader:latest`（Legado Web 3.0）构建，仅限内网 / Tailscale 免密访问。
+[`deploy/reader/`](deploy/reader/) 封装了家庭私人小说阅读服务（对应架构图中的 `reader`），基于 Legado Web 3.0（`ddsderek/reader`，部署时固定镜像 digest）构建，仅限内网 / Tailscale 免密访问。
 
 - **独立 Docker Compose（`1 GiB` 内存上限）**：仅绑定局域网 / 本机（及可选 Tailscale IP），日常静置内存约 `400 MiB`，CPU 占用 `< 1%`。
 - **无侵入前端补丁（`reader-custom.jar`）**：仅增强前端 `index.html`，提供 5 套主题、显式搜索按钮、纯 CSS 移动端默认折叠侧栏，以及 iOS 主屏幕 PWA 自动更新与 `🔄 刷新` 悬浮按钮。

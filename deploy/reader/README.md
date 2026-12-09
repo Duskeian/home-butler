@@ -2,7 +2,7 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-A self-contained, LAN/Tailscale-only mobile novel reading module built on [`ddsderek/reader:latest`](https://hub.docker.com/r/ddsderek/reader) (Legado Web 3.0), enhanced with a non-invasive frontend UI patch (`v5`), an eye-care green default reading config, and a serial-novel freshness book-source curation toolkit.
+A self-contained, LAN/Tailscale-only mobile novel reading module built on Legado Web 3.0 ([`ddsderek/reader`](https://hub.docker.com/r/ddsderek/reader), pinned to a fixed image digest at deploy time), enhanced with a non-invasive frontend UI patch (`v5`), an eye-care green default reading config, and a serial-novel freshness book-source curation toolkit.
 
 > [!WARNING]
 > **Security & Copyright Notice**
@@ -92,6 +92,7 @@ Run live validation against a **disposable, network-restricted test Reader insta
 
 ```bash
 # Start a temporary isolated Reader instance for untrusted rule evaluation
+# (uses :latest on purpose: disposable sandbox; production pins a digest — see docker-compose.example.yml)
 docker run -d --name reader-sandbox --rm --memory=1024m -p 127.0.0.1:4397:8080 ddsderek/reader:latest
 
 # Stage 1: Aggregate public feeds & HTTP liveness probe -> ./cache/http_alive.json
