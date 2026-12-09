@@ -23,6 +23,7 @@ flowchart LR
             S5["songloft / navidrome\n家庭音乐 & 音箱播控"]
             S6["beszel + asus-log-monitor\n主机与路由安全监控"]
             S7["reader\n私人书库与精选书源"]
+            S8["door-identity\n本地身份识别"]
         end
         A_INFO --- A_SVC
     end
@@ -44,6 +45,9 @@ flowchart LR
     SiteA <-->|"Tailscale (WireGuard)\n心跳 / 备份密文 / 状态快照"| Cloud
     Cloud -->|"定时探活 & 飞书告警"| SiteB
 ```
+
+> [!NOTE]
+> 本图为家庭系统架构，含第三方服务（door-monitor、songloft/navidrome、beszel），其代码不在本仓；`door-identity` 与 `reader` 见下方专节。
 
 ## 目录结构
 

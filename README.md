@@ -23,6 +23,7 @@ flowchart LR
             S5["songloft / navidrome\nHome music & speaker playback"]
             S6["beszel + asus-log-monitor\nHost & router security monitoring"]
             S7["reader\nPrivate novel library & curated sources"]
+            S8["door-identity\nLocal identity recognition"]
         end
         A_INFO --- A_SVC
     end
@@ -44,6 +45,9 @@ flowchart LR
     SiteA <-->|"Tailscale (WireGuard)\nHeartbeats / Encrypted backups / State snapshots"| Cloud
     Cloud -->|"Scheduled health checks & Feishu alerts"| SiteB
 ```
+
+> [!NOTE]
+> The diagram shows the home system architecture, including third-party services (door-monitor, songloft/navidrome, beszel) whose code is not in this repo; `door-identity` and `reader` are covered in their own sections below.
 
 ## Repository Layout
 
