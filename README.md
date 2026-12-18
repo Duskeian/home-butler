@@ -24,6 +24,7 @@ flowchart LR
             S6["beszel + asus-log-monitor\nHost & router security monitoring"]
             S7["reader\nPrivate novel library & curated sources"]
             S8["door-identity\nLocal identity recognition"]
+            S9["navidrome-smart-shuffle\nAdaptive playlist engine"]
         end
         A_INFO --- A_SVC
     end
@@ -90,6 +91,13 @@ flowchart LR
    ```bash
    cd deploy/scripts
    python check-monitor.py
+   ```
+
+5. **Run sub-project unit tests locally** (each is self-contained; no model weights or network needed):
+   ```bash
+   cd deploy/door-identity && PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -v
+   cd ../reader && python -B -m unittest discover -s tests -v
+   cd ../navidrome-smart-shuffle && python -m unittest discover -s tests -v
    ```
 
 ## Door-Access Identity (`deploy/door-identity/`)

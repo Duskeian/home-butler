@@ -24,6 +24,7 @@ flowchart LR
             S6["beszel + asus-log-monitor\n主机与路由安全监控"]
             S7["reader\n私人书库与精选书源"]
             S8["door-identity\n本地身份识别"]
+            S9["navidrome-smart-shuffle\n自适应智能歌单"]
         end
         A_INFO --- A_SVC
     end
@@ -90,6 +91,13 @@ flowchart LR
    ```bash
    cd deploy/scripts
    python check-monitor.py
+   ```
+
+5. **本地运行各子项目单元测试**（各自独立，无需模型权重或网络）：
+   ```bash
+   cd deploy/door-identity && PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -v
+   cd ../reader && python -B -m unittest discover -s tests -v
+   cd ../navidrome-smart-shuffle && python -m unittest discover -s tests -v
    ```
 
 ## 门禁身份识别
