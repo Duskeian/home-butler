@@ -21,7 +21,7 @@ SSH 沿用已有的本机密钥和主机指纹。只读问诊从 `systemctl is-a
 
 - **门禁身份识别**：[`deploy/door-identity/`](../deploy/door-identity/)，本地优先的门禁身份识别与场景播报系统（v4.1），纯 CPU 7×24h 人脸/穿着识别，详见其 README。
 - **私人书库**：[`deploy/reader/`](../deploy/reader/)，基于 Legado Web 3.0 的独立移动小说阅读模块，内网/Tailscale 免密部署，详见其 README。
-- **Navidrome 智能歌单**：[`deploy/navidrome-smart-shuffle/`](../deploy/navidrome-smart-shuffle/)，零第三方依赖的自适应推荐歌单引擎，与 Navidrome 配套运行，听歌行为评分 + 5 维口味画像 + 80/20 探索，详见其 README。
+- **Navidrome 自适应推荐歌单**：[`deploy/navidrome-smart-shuffle/`](../deploy/navidrome-smart-shuffle/)，零第三方依赖的自适应推荐歌单引擎，与 Navidrome 配套运行，听歌行为评分 + 5 维口味画像 + 80/20 探索，详见其 README。
 
 ## 从哪里继续
 

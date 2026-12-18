@@ -24,7 +24,7 @@ flowchart LR
             S6["beszel + asus-log-monitor\n主机与路由安全监控"]
             S7["reader\n私人书库与精选书源"]
             S8["door-identity\n本地身份识别"]
-            S9["navidrome-smart-shuffle\n自适应智能歌单"]
+            S9["navidrome-smart-shuffle\n自适应推荐歌单"]
         end
         A_INFO --- A_SVC
     end
@@ -121,9 +121,9 @@ flowchart LR
 
 详见 [`deploy/reader/README.zh-CN.md`](deploy/reader/README.zh-CN.md) 与 [`deploy/reader/docs/architecture.md`](deploy/reader/docs/architecture.md)。
 
-## Navidrome 智能歌单（`deploy/navidrome-smart-shuffle/`）
+## Navidrome 自适应推荐歌单（`deploy/navidrome-smart-shuffle/`）
 
-[`deploy/navidrome-smart-shuffle/`](deploy/navidrome-smart-shuffle/) 是一个零第三方依赖、纯 Python 标准库的 Navidrome 自适应推荐歌单引擎，与架构图中的 `songloft / navidrome` 音乐服务配套运行，让私人音乐库拥有像抖音一样的口味学习与顺滑接歌体验，专为车载通勤与日常听歌打造。不修改 Navidrome 源码，不删歌，树莓派 / NAS / OpenWrt 旁路由 / Docker 宿主机均可开箱即跑。
+[`deploy/navidrome-smart-shuffle/`](deploy/navidrome-smart-shuffle/) 是一个零第三方依赖、纯 Python 标准库的 Navidrome 自适应推荐歌单引擎——一张会学习你口味的智能歌单，与架构图中的 `songloft / navidrome` 音乐服务配套运行，让私人音乐库拥有像抖音一样的口味学习与顺滑接歌体验，专为车载通勤与日常听歌打造。不修改 Navidrome 源码，不删歌，树莓派 / NAS / OpenWrt 旁路由 / Docker 宿主机均可开箱即跑。
 
 - **听歌行为自动评分**：增量解析 Navidrome 日志中的 `Now Playing` 与 `Scrobbled` 事件（支持多用户隔离与客户端过滤）：收到 Scrobble 提交 +15 分，15 秒内切歌 −25 分，15~60 秒切歌 −10 分，低分曲目每天温和回血。可选的 1~5 星评分同步默认关闭，开启后也完整保留手动评分、播放次数与红心标记。
 - **5 维口味画像**：从流派、能量（1~3）、年代、语种、人声五个维度追踪实时偏好（按反馈批次衰减），播完或切歌的影响会扩散到同风格、同能量的其他曲目。
