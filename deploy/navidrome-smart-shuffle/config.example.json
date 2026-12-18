@@ -10,12 +10,15 @@
   "player_filter": "",
   "sync_ratings": false,
   "preserve_manual_ratings": true,
+  "rate_unplayed": false,
   "local_tz_offset_hours": 8,
   "explore_interval": 5,
   "artist_cooldown": 6,
   "album_cooldown": 2,
-  "candidate_top_k": 25,
+  "candidate_top_k": 0,
+  "min_skip_seconds": 1.5,
   "fast_skip_seconds": 15.0,
   "medium_skip_seconds": 60.0,
-  "max_scrobble_gap_seconds": 900.0
+  "max_scrobble_gap_seconds": 900.0,
+  "accept_offline_scrobbles": true
 }

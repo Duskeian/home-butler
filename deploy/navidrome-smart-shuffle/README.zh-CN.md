@@ -10,17 +10,18 @@
 
 ## 核心亮点
 
-1. **听歌行为自动评分 + 可选 1~5 星同步**：
-   - 增量解析 Navidrome 日志中的 `Now Playing` 与 `Scrobbled` 事件（支持多用户隔离与客户端过滤）。
-   - **收到 Scrobble 提交**：`+15` 分；**15 秒内切歌**：`-25` 分；**大于 15 秒且不超过 60 秒切歌**：`-10` 分；有新事件的本地日期低分曲目每天最多 `+1` 温和回血。
-   - **默认关闭数据库评分写入**（`"sync_ratings": false`）；开启后仅同步未手动评分的曲目（`preserve_manual_ratings: true`），完整保留 `play_count`、`play_date` 和红心 `starred`。
-2. **抖音式 5 维口味画像（`tag_scores`）**：
-   - 从流派（`genre`）、能量（`energy: 1~3`）、年代（`era`）、语种（`lang`）、人声（`vocal`）五个维度追踪你的实时偏好（有效反馈批次衰减 `0.95`）。
+1. **听歌行为自动评分 + 迟滞 1~5 星同步**：
+   - 增量解析 Navidrome 日志中的 `Now Playing` 与 `Scrobbled` 事件（支持多用户隔离、客户端名归一化与未知歌手 `"Artist - Title"` 兼容）。
+   - **独立 Scrobble 归因**：支持离线缓存补传（`accept_offline_scrobbles`）与停车熄火 >15 分钟续播；内置 `timestamp` 重试去重、`<1.5s` 预加载防误判，以及异步乱序 Scrobble 自动回滚误判切歌。
+   - **平滑动力学**：`Scrobble` 采用上行饱和阻尼（上限 `300`）与同批重复降权；低分曲目每日 `+1` 回血，高分曲目按实际间隔天数温和均值回归（`0.992^days`），长假停听或高频 Cron 均不失真。
+   - **默认关闭数据库评分写入**（`"sync_ratings": false`）；开启后通过 12~15 分迟滞死区防抖、`synced_ratings` 精准识别手动改星（`preserve_manual_ratings: true`），且默认 `rate_unplayed: false` 不对未听新歌写 3★，完整保留 `play_count`、`play_date` 和红心 `starred`。
+2. **曝光归一化 5 维口味画像（Bayesian EMA `tag_scores`）**：
+   - 从流派（`genre`）、能量（`energy: 1~3`）、年代（`era`）、语种（`lang`）、人声（`vocal`）五个维度追踪实时偏好，按相对全局基线的超额偏好归一化，消除曲库大类标签垄断与定时任务频率耦合。
    - 播完或切歌不仅影响单曲权重，还会**扩散影响同风格、同能量的其他曲目**。
-3. **80/20 探索 + 顺滑情绪流**：
-   - **优先探索**：在候选充足时，每第 5 个位置优先插入 1 首未听过（`play_count == 0`）且贴合当前口味的试探曲；低分曲目归入低权重池末尾兜底。
-   - **顺滑接歌**：降低 `E1 ↔ E3` 跨两级能量硬切的概率；连续 3 首同能量曲目后主动倾向平滑换档，减少听觉疲劳。
-   - **防腻冷却**：对最近 6 首内出现的歌手与最近 2 首内的专辑施加强降权。
+3. **双层永不枯竭探索 + 顺滑情绪流**：
+   - **双层探索**：每第 5 个位置优先插入未听新歌（`explore`，`play_count == 0`）；新歌听完后平滑过渡至久未重温池（`revisit`）并给予 1~2 次听歌的新歌保护加成，避免老歌长期霸榜。
+   - **防腻冷却与加速**：支持合唱/多歌手拆分（`、` / `/` / `&` / `feat.`）与先硬后软两阶段冷却；针对单一歌手占比 >30% 自动启用前 20 严格防连续 + 后段压缩防扎堆，配合自适应 `candidate_top_k: 0` 实现万首曲库 $O(N \log K)$ 极速排布。
+   - **顺滑接歌**：降低 `E1 ↔ E3` 跨两级能量硬切概率；连续 3 首同能量或同流派后主动倾向平滑换档，减少听觉疲劳。
 4. **停车空闲 15 分钟准实时重排**：
    - 配合 `--idle-minutes 15`，检测到目标会话达到 15 分钟空闲（例如已停车下车）才自动重排歌单并触发 `navidrome scan`；无新事件或仍在听歌时静默跳过。
 
@@ -126,15 +127,18 @@ chmod +x run.sh
 | `library_ids` | — | `[]` | 限定曲库 ID 列表（默认按 Navidrome 用户权限自动过滤） |
 | `player_filter` | `NSS_PLAYER_FILTER` | `""` | 客户端过滤关键字（留空=所有客户端） |
 | `sync_ratings` | `NSS_SYNC_RATINGS` | `false` | 是否同步 1~5 星评分到 Navidrome 数据库 |
-| `preserve_manual_ratings` | `NSS_PRESERVE_MANUAL_RATINGS` | `true` | 开启评分同步时是否保留已有的手动评分 |
+| `preserve_manual_ratings` | `NSS_PRESERVE_MANUAL_RATINGS` | `true` | 开启评分同步时是否保留用户手动设置/修改的评分 |
+| `rate_unplayed` | `NSS_RATE_UNPLAYED` | `false` | 开启评分同步时是否为从未播放/互动的新歌写入默认 3★ |
 | `local_tz_offset_hours` | `NSS_TZ_OFFSET_HOURS` | `8` | 本地时区偏移（小时） |
 | `explore_interval` | `NSS_EXPLORE_INTERVAL` | `5` | 探索位间隔（`5` 即每第 5 首优先探索） |
-| `artist_cooldown` | `NSS_ARTIST_COOLDOWN` | `6` | 同歌手冷却窗口大小 |
+| `artist_cooldown` | `NSS_ARTIST_COOLDOWN` | `6` | 同歌手冷却窗口大小（支持多歌手拆分） |
 | `album_cooldown` | `NSS_ALBUM_COOLDOWN` | `2` | 同专辑冷却窗口大小 |
-| `candidate_top_k` | `NSS_CANDIDATE_TOP_K` | `25` | 每步加权抽样的候选窗口大小 |
+| `candidate_top_k` | `NSS_CANDIDATE_TOP_K` | `0` | 候选窗口大小（`0` 为按池规模自适应，正数则固定） |
+| `min_skip_seconds` | `NSS_MIN_SKIP_SECONDS` | `1.5` | 预加载防抖阈值（小于该秒数的切换不计入切歌） |
 | `fast_skip_seconds` | `NSS_FAST_SKIP_SECONDS` | `15.0` | 快速切歌判定阈值（秒） |
 | `medium_skip_seconds` | `NSS_MEDIUM_SKIP_SECONDS` | `60.0` | 中途切歌判定阈值（秒） |
-| `max_scrobble_gap_seconds` | `NSS_MAX_SCROBBLE_GAP_SECONDS` | `900.0` | `Now Playing` 与 `Scrobbled` 配对最大间隔（秒） |
+| `max_scrobble_gap_seconds` | `NSS_MAX_SCROBBLE_GAP_SECONDS` | `900.0` | 严格配对模式及异端日志排除的最大间隔（秒） |
+| `accept_offline_scrobbles` | `NSS_ACCEPT_OFFLINE_SCROBBLES` | `true` | 是否接受离线补传及暂停 >15 分钟续播的独立 Scrobble |
 
 ---
 

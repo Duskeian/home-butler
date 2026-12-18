@@ -10,17 +10,18 @@ No Navidrome source patches, no external databases, no track deletions. Runs cle
 
 ## Key Features
 
-1. **Implicit Feedback Scoring & Optional 1–5 Star Sync**:
-   - Incrementally parses Navidrome `Now Playing` and `Scrobbled` log events with multi-user isolation and optional player filtering.
-   - **Scrobbled play**: `+15` | **Fast skip (`<=15s`)**: `-25` | **Early skip (`>15s` and `<=60s`)**: `-10` | **Gentle recovery**: `+1` toward baseline at most once per local date with new feedback.
-   - **Database rating sync is disabled by default** (`"sync_ratings": false`). When enabled, `preserve_manual_ratings: true` avoids overwriting existing manual ratings and preserves `play_count`, `play_date`, and `starred`.
-2. **5-Dimension Taste Profile (`tag_scores`)**:
-   - Tracks dynamic user preference across `genre`, `energy` (`1–3`), `era`, `lang`, and `vocal` with `0.95` recency decay on active feedback batches.
+1. **Implicit Feedback Scoring & Hysteresis 1–5 Star Sync**:
+   - Incrementally parses Navidrome `Now Playing` and `Scrobbled` log events with multi-user isolation, player name normalization, and `[Unknown Artist]` `"Artist - Title"` fallback resolution.
+   - **Independent Scrobble Attribution**: Supports offline cached batch scrobbles (`accept_offline_scrobbles`) and >15m paused resumes, deduplicates network retries by `timestamp`, ignores `<1.5s` preload flashes, and rolls back false skips on out-of-order async scrobbles.
+   - **Balanced Long-Term Dynamics**: Diminishing upside gain (capped at `300`), repeat-play diminishing returns, and elapsed-day bidirectional mean reversion (`+1/day` recovery for low weights, `0.992^days` gentle reversion for high weights).
+   - **Database rating sync is disabled by default** (`"sync_ratings": false`). When enabled, wide hysteresis deadbands prevent star flicker, `synced_ratings` tracking makes `preserve_manual_ratings: true` honor manual edits without freezing dynamic updates, and `rate_unplayed: false` keeps unplayed tracks unrated while preserving `play_count`, `play_date`, and `starred`.
+2. **Exposure-Normalized 5D Taste Profile (Bayesian EMA `tag_scores`)**:
+   - Tracks dynamic preference across `genre`, `energy` (`1–3`), `era`, `lang`, and `vocal` using exposure-normalized excess reward over a global baseline—preventing majority-tag monopoly and cron-frequency coupling.
    - Completing or skipping a track propagates taste updates to **similar tracks across your accessible library**.
-3. **80/20 Explore + Smooth Flow**:
-   - **Prioritized Exploration**: When candidates are available, every 5th slot prefers an unheard track (`play_count == 0`, weight `>=85`) aligned with your current taste profile. Low-weight tracks are separated into a fallback pool.
-   - **Energy & Mood Flow**: Reduces jarring `E1 ↔ E3` energy jumps and encourages gentle energy shifts after 3 consecutive same-energy tracks.
-   - **Anti-Fatigue Cooldowns**: Strongly downweights artists within the last 6 tracks and albums within the last 2 tracks.
+3. **Two-Tier Never-Exhausted Explore + Smooth Flow**:
+   - **Two-Tier Exploration**: Every 5th slot prioritizes unheard tracks (`explore`, `play_count == 0`), seamlessly falling back to long-unheard tracks (`revisit`) once new tracks are heard, with rookie protection for 1–2 play tracks.
+   - **Anti-Fatigue Cooldown & $O(N \log K)$ Scaling**: Splits multi-artist collaborations (`、`, `/`, `&`, `feat.`), enforces hard-first cooldowns, adapts dominant-artist (>30%) spacing across Top-20 vs tail, and scales cleanly with adaptive `candidate_top_k: 0`.
+   - **Energy & Genre Flow**: Reduces jarring `E1 ↔ E3` energy jumps and encourages gentle shifts after 3 consecutive same-energy or same-genre tracks.
 4. **Near-Real-Time Idle Reordering (`--idle-minutes 15`)**:
    - Run every 15 minutes via cron: if new playback occurred and your session has been idle for at least 15 minutes (e.g., you parked the car), the playlist reshuffles and triggers `navidrome scan`.
 
@@ -102,7 +103,7 @@ chmod +x run.sh
 40 3 * * * /usr/bin/flock -n /tmp/nss.lock /bin/sh /path/to/navidrome-smart-shuffle/run.sh >> /path/to/navidrome-smart-shuffle/cron.log 2>&1
 ```
 
-See [config.example.json](config.example.json) for all options (`NSS_*` environment variables supported) and [docker-compose.example.yml](docker-compose.example.yml) for an optional sidecar reference.
+See [config.example.json](config.example.json) for all options (`NSS_*` environment variables supported, including `candidate_top_k: 0` auto-sizing, `min_skip_seconds`, `accept_offline_scrobbles`, and `rate_unplayed`) and [docker-compose.example.yml](docker-compose.example.yml) for an optional sidecar reference.
 
 ## Notes
 
