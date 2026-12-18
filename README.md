@@ -47,7 +47,7 @@ flowchart LR
 ```
 
 > [!NOTE]
-> The diagram shows the home system architecture, including third-party services (door-monitor, songloft/navidrome, beszel) whose code is not in this repo; `door-identity` and `reader` are covered in their own sections below.
+> The diagram shows the home system architecture, including third-party services (door-monitor, songloft, beszel, and Navidrome itself) whose code is not in this repo; `door-identity`, `reader`, and `navidrome-smart-shuffle` (the adaptive playlist engine running alongside Navidrome) are covered in their own sections below.
 
 ## Repository Layout
 
@@ -66,6 +66,7 @@ flowchart LR
 | [`deploy/readonly-butler/`](deploy/readonly-butler/) | Read-only home state aggregator and Feishu routing prototype with unit tests *(Chinese docs)* |
 | [`deploy/door-identity/`](deploy/door-identity/) | **Bilingual (`EN`/`ZH`)** — Local-first door-access identity system v4.1 (pure-CPU 24×7 face + clothing ReID, optional local GPU vision, optional cloud fallback, review UI & unit tests) |
 | [`deploy/reader/`](deploy/reader/) | **Bilingual (`EN`/`ZH`)** — Private novel reader module (Legado Web 3.0 Docker Compose, mobile/iOS PWA UI patch v5, eye-care default config, and serial-freshness book-source curation scripts) |
+| [`deploy/navidrome-smart-shuffle/`](deploy/navidrome-smart-shuffle/) | **Bilingual (`EN`/`ZH`)** — Zero-dependency adaptive playlist engine for Navidrome (listening-behavior scoring, 5-dimension taste profile, 80/20 exploration with smooth energy transitions, optional 1–5 star rating sync, unit tests) |
 
 ## Quick Start
 
@@ -111,6 +112,17 @@ See [`deploy/door-identity/README.md`](deploy/door-identity/README.md) and [`dep
 - **Serial-freshness source curation**: A 4-stage pipeline (`curate_book_sources.py` + `verify_serial_all.py`) filters public feeds at low concurrency (`workers=3`) against live ongoing serials to eliminate stale/abandoned sites while protecting active bookshelf origins.
 
 See [`deploy/reader/README.md`](deploy/reader/README.md) and [`deploy/reader/docs/architecture.md`](deploy/reader/docs/architecture.md) *(architecture doc in Chinese)*.
+
+## Navidrome Smart Shuffle (`deploy/navidrome-smart-shuffle/`)
+
+[`deploy/navidrome-smart-shuffle/`](deploy/navidrome-smart-shuffle/) is a zero-dependency, pure-Python adaptive playlist engine that runs alongside the Navidrome music server (`songloft / navidrome` in the architecture diagram above), giving a private music library a TikTok-style taste feed with smooth track transitions — built for car commutes and daily listening. It does not patch Navidrome, delete tracks, or need an external database, and runs on a Raspberry Pi, NAS, OpenWrt side router, or any Docker host.
+
+- **Listening-behavior scoring**: Incrementally parses `Now Playing` / `Scrobbled` events from Navidrome logs (multi-user isolation, per-client filtering): a scrobble scores +15, skipping within 15 s scores −25, skipping at 15–60 s scores −10, with gentle daily recovery for low-scored tracks. Optional 1–5 star sync back to `navidrome.db` is off by default and preserves manual ratings, play counts, and starred flags.
+- **5-dimension taste profile**: Tracks real-time preference across genre, energy (1–3), era, language, and vocal dimensions with per-batch decay, so feedback on one track diffuses to similar tracks.
+- **80/20 exploration + smooth energy flow**: Every 5th slot preferentially probes an unplayed track that fits the current taste; hard E1↔E3 energy jumps are damped, and artist/album cooldowns prevent fatigue.
+- **Idle-aware re-ranking**: With `--idle-minutes 15`, the playlist is re-ranked and `navidrome scan` triggered only after the session has been idle for 15 minutes (e.g. parked and out of the car); it stays silent while you are still listening.
+
+See [`deploy/navidrome-smart-shuffle/README.md`](deploy/navidrome-smart-shuffle/README.md).
 
 ## Grok Integration
 

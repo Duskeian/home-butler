@@ -1,0 +1,21 @@
+{
+  "db_path": "/path/to/navidrome/data/navidrome.db",
+  "log_path": "./latest_events.log",
+  "state_path": "./state.json",
+  "profiles_path": "./track_profiles.json",
+  "playlist_path": "/path/to/music/★ Smart Favorites.m3u",
+  "username": "",
+  "user_id": "",
+  "library_ids": [],
+  "player_filter": "",
+  "sync_ratings": false,
+  "preserve_manual_ratings": true,
+  "local_tz_offset_hours": 8,
+  "explore_interval": 5,
+  "artist_cooldown": 6,
+  "album_cooldown": 2,
+  "candidate_top_k": 25,
+  "fast_skip_seconds": 15.0,
+  "medium_skip_seconds": 60.0,
+  "max_scrobble_gap_seconds": 900.0
+}

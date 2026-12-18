@@ -47,7 +47,7 @@ flowchart LR
 ```
 
 > [!NOTE]
-> 本图为家庭系统架构，含第三方服务（door-monitor、songloft/navidrome、beszel），其代码不在本仓；`door-identity` 与 `reader` 见下方专节。
+> 本图为家庭系统架构，含第三方服务（door-monitor、songloft、beszel 及 Navidrome 本体），其代码不在本仓；`door-identity`、`reader` 与 `navidrome-smart-shuffle`（与 Navidrome 配套运行的自适应歌单引擎）见下方专节。
 
 ## 目录结构
 
@@ -66,6 +66,7 @@ flowchart LR
 | [`deploy/readonly-butler/`](deploy/readonly-butler/) | 只读家庭状态聚合与飞书路由原型（含完整单元测试） |
 | [`deploy/door-identity/`](deploy/door-identity/) | **中英双语** — 本地优先门禁身份识别系统 v4.1（纯 CPU 7×24h 人脸/穿着识别 + 可选本地 GPU 视觉 + 可选云端视觉兜底，含纠错台与单元测试） |
 | [`deploy/reader/`](deploy/reader/) | **中英双语** — 私人小说书库模块（Legado Web 3.0 独立编排、移动端/iOS PWA 增强补丁 v5、护眼默认配置与连载同步度书源精选脚本） |
+| [`deploy/navidrome-smart-shuffle/`](deploy/navidrome-smart-shuffle/) | **中英双语** — Navidrome 自适应推荐歌单引擎（零第三方依赖：听歌行为评分、5 维口味画像、80/20 探索与能量顺滑接歌、可选 1~5 星评分同步，含单元测试） |
 
 ## 快速开始
 
@@ -111,6 +112,17 @@ flowchart LR
 - **连载同步度书源精选**：通过四级漏斗脚本（`curate_book_sources.py` + `verify_serial_all.py`）以低并发（`workers=3`）实测热门在榜连载书最新章同步率，淘汰断更/滞后采集站并强制保护书架在读书源。
 
 详见 [`deploy/reader/README.zh-CN.md`](deploy/reader/README.zh-CN.md) 与 [`deploy/reader/docs/architecture.md`](deploy/reader/docs/architecture.md)。
+
+## Navidrome 智能歌单（`deploy/navidrome-smart-shuffle/`）
+
+[`deploy/navidrome-smart-shuffle/`](deploy/navidrome-smart-shuffle/) 是一个零第三方依赖、纯 Python 标准库的 Navidrome 自适应推荐歌单引擎，与架构图中的 `songloft / navidrome` 音乐服务配套运行，让私人音乐库拥有像抖音一样的口味学习与顺滑接歌体验，专为车载通勤与日常听歌打造。不修改 Navidrome 源码，不删歌，树莓派 / NAS / OpenWrt 旁路由 / Docker 宿主机均可开箱即跑。
+
+- **听歌行为自动评分**：增量解析 Navidrome 日志中的 `Now Playing` 与 `Scrobbled` 事件（支持多用户隔离与客户端过滤）：收到 Scrobble 提交 +15 分，15 秒内切歌 −25 分，15~60 秒切歌 −10 分，低分曲目每天温和回血。可选的 1~5 星评分同步默认关闭，开启后也完整保留手动评分、播放次数与红心标记。
+- **5 维口味画像**：从流派、能量（1~3）、年代、语种、人声五个维度追踪实时偏好（按反馈批次衰减），播完或切歌的影响会扩散到同风格、同能量的其他曲目。
+- **80/20 探索 + 顺滑情绪流**：每第 5 个位置优先插入一首未听过且贴合当前口味的试探曲；降低 E1↔E3 跨两级能量硬切的概率，歌手与专辑冷却防腻。
+- **停车空闲准实时重排**：配合 `--idle-minutes 15`，会话空闲满 15 分钟（例如已停车下车）才自动重排歌单并触发 `navidrome scan`，听歌中静默跳过。
+
+详见 [`deploy/navidrome-smart-shuffle/README.zh-CN.md`](deploy/navidrome-smart-shuffle/README.zh-CN.md)。
 
 ## Grok 集成
 

@@ -1,0 +1,43 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+config.json
+config.*.json
+!config.example.json
+config.json.*
+docker-compose.yml
+docker-compose.override.yml
+compose.override.yml
+
+# Navidrome databases
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+
+# Runtime data
+/navidrome/data/
+/music/
+/runtime/
+state*.json
+track_profiles*.json
+*.m3u
+*.m3u8
+*.log
+*.log.*
+*.lock
+*.tmp
+*.bak
+*.backup
+
+# Python & IDE
+__pycache__/
+*.pyc
+.venv/
+.vscode/
+.idea/
+.pytest_cache/
+.DS_Store

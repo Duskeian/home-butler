@@ -1,0 +1,39 @@
+# Optional sidecar deployment example.
+# Security note: Mounting /var/run/docker.sock grants high privileges on the host
+# Docker daemon. For least-privilege production setups, prefer running run.sh from
+# the host cron instead (see README.md).
+
+services:
+  navidrome:
+    image: deluan/navidrome:0.55.0
+    container_name: navidrome
+    restart: unless-stopped
+    volumes:
+      - ./navidrome/data:/data
+      - ./music:/music
+    ports:
+      - "4533:4533"
+
+  navidrome-smart-shuffle:
+    image: python:3.12-alpine
+    container_name: navidrome-smart-shuffle
+    restart: unless-stopped
+    working_dir: /app
+    environment:
+      - TZ=Asia/Shanghai
+    volumes:
+      - ./:/app
+      - ./navidrome/data:/data
+      - ./music:/music
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    entrypoint:
+      - /bin/sh
+      - -eu
+      - -c
+      - |
+        apk add --no-cache docker-cli util-linux >/dev/null
+        cat <<'EOF' | crontab -
+        */15 * * * * /usr/bin/flock -n /tmp/nss.lock /bin/sh /app/run.sh --idle-minutes 15 --quiet >> /app/cron.log 2>&1
+        40 3 * * * /usr/bin/flock -n /tmp/nss.lock /bin/sh /app/run.sh >> /app/cron.log 2>&1
+        EOF
+        exec crond -f -l 2
